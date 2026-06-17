@@ -1,0 +1,21 @@
+[package]
+name = "market-service"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+async-trait.workspace = true
+axum.workspace = true
+exchange-common = { path = "../exchange-common" }
+proto-lib = { path = "../proto-lib" }
+rust_decimal.workspace = true
+tokio.workspace = true
+tonic.workspace = true
+tower.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

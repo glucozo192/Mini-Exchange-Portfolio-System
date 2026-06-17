@@ -1,0 +1,72 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: exchange
+      POSTGRES_USER: exchange
+      POSTGRES_PASSWORD: exchange
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U exchange -d exchange"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  market-service:
+    build: .
+    command: market-service
+    environment:
+      PORT: 3001
+      GRPC_PORT: 50051
+    ports:
+      - "3001:3001"
+      - "50051:50051"
+    healthcheck:
+      test: ["CMD", "market-service", "--help"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  audit-service:
+    build: .
+    command: audit-service
+    environment:
+      PORT: 3003
+    ports:
+      - "3003:3003"
+
+  portfolio-service:
+    build: .
+    command: portfolio-service
+    environment:
+      PORT: 3002
+      DATABASE_URL: postgres://exchange:exchange@postgres:5432/exchange
+      MARKET_GRPC_URL: http://market-service:50051
+      AUDIT_SERVICE_URL: http://audit-service:3003
+    ports:
+      - "3002:3002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      market-service:
+        condition: service_started
+      audit-service:
+        condition: service_started
+
+  test-runner:
+    image: rust:1.85-slim
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      DATABASE_URL: postgres://exchange:exchange@postgres:5432/exchange
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: cargo test

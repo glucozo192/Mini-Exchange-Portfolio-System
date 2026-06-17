@@ -1,0 +1,39 @@
+### Market service
+GET http://localhost:3001/symbols
+
+### Market prices
+GET http://localhost:3001/prices
+
+### Market price
+GET http://localhost:3001/prices/ETH
+
+# Portfolio calls Market over internal gRPC at localhost:50051 / market-service:50051.
+# Public/demo APIs remain REST as required by the assignment.
+
+### Portfolio
+GET http://localhost:3002/portfolio/00000000-0000-0000-0000-000000000001
+
+### BUY order
+POST http://localhost:3002/orders
+content-type: application/json
+
+{
+  "user_id": "00000000-0000-0000-0000-000000000001",
+  "symbol": "ETH",
+  "side": "BUY",
+  "quantity": 1
+}
+
+### SELL order
+POST http://localhost:3002/orders
+content-type: application/json
+
+{
+  "user_id": "00000000-0000-0000-0000-000000000001",
+  "symbol": "ETH",
+  "side": "SELL",
+  "quantity": 0.5
+}
+
+### Audit events
+GET http://localhost:3003/events
